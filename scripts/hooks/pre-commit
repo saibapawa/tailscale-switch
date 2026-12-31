@@ -1,0 +1,11 @@
+#!/bin/bash
+# Runs before each commit: blocks secrets (Gitleaks) and personal details (privacy-check).
+# Turn it on once per clone with: git config core.hooksPath scripts/hooks
+set -e
+root=$(git rev-parse --show-toplevel)
+if command -v gitleaks >/dev/null; then
+    gitleaks git --pre-commit --staged --no-banner --redact "$root"
+else
+    echo "pre-commit: gitleaks not installed (brew install gitleaks); skipping the secret scan." >&2
+fi
+"$root/scripts/privacy-check.sh" --staged

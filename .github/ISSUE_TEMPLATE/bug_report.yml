@@ -1,0 +1,18 @@
+name: Bug report
+description: Something in Tailscale Switch doesn't work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Please blur anything personal.
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version, Mac and Tailscale version
+      placeholder: macOS 26.2, MacBook Air M2, Tailscale 1.90
+    validations:
+      required: true

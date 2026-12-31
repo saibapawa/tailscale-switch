@@ -1,0 +1,69 @@
+name: TailscaleSwitch
+options:
+  bundleIdPrefix: local.tailscaleswitch
+  deploymentTarget: { macOS: "26.0" }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "3"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"   # build.sh can sign with your own team instead
+    ENABLE_HARDENED_RUNTIME: YES
+targets:
+  TailscaleSwitch:
+    type: application
+    platform: macOS
+    sources: [App, Shared]
+    dependencies: [{ target: TailscaleSwitchWidget }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.tailscaleswitch
+        PRODUCT_NAME: Tailscale Switch
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSUIElement: true
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
+        CFBundleURLTypes:
+          - CFBundleURLName: local.tailscaleswitch
+            CFBundleURLSchemes: [tailscaleswitch]
+  TailscaleSwitchWidget:
+    type: app-extension
+    platform: macOS
+    sources: [Widget, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.tailscaleswitch.widget
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Tailscale Switch
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+    entitlements:
+      path: Widget/Widget.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        # Tailscale publishes its local API port and token here.
+        com.apple.security.temporary-exception.files.absolute-path.read-only: [/Library/Tailscale/]
+  TailscaleSwitchTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.tailscaleswitch.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  TailscaleSwitch:
+    build:
+      targets: { TailscaleSwitch: all }
+    test:
+      targets: [TailscaleSwitchTests]
